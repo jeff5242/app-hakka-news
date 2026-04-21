@@ -38,16 +38,18 @@ class RadioScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             categoriesAsync.when(
-              data: (categories) => SizedBox(
-                height: 140,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+              data: (categories) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: AppSpacing.sm,
+                    mainAxisSpacing: AppSpacing.sm,
+                    childAspectRatio: 1.3,
                   ),
                   itemCount: categories.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     final cat = categories[index];
                     return _CategoryCard(
@@ -58,10 +60,10 @@ class RadioScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              loading: () => const SizedBox(
-                height: 140,
+              loading: () => const Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
                 child: Center(
-                  child: ShimmerPlaceholder(width: 120, height: 120),
+                  child: ShimmerPlaceholder(height: 120),
                 ),
               ),
               error: (_, _) => const ErrorStateWidget(
@@ -193,39 +195,32 @@ class _CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: SizedBox(
-        width: 120,
-        child: Column(
-          children: [
-            ClipRRect(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.card),
               child: CachedNetworkImage(
                 imageUrl: category.coverUrl as String,
-                width: 120,
-                height: 100,
                 fit: BoxFit.cover,
-                placeholder: (_, _) => Container(
-                  width: 120,
-                  height: 100,
-                  color: Colors.grey[200],
-                ),
+                placeholder: (_, _) => Container(color: Colors.grey[200]),
                 errorWidget: (_, _, _) => Container(
-                  width: 120,
-                  height: 100,
                   color: Colors.grey[200],
                   child: const Icon(Icons.radio),
                 ),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              category.name as String,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            category.name as String,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          ),
+        ],
       ),
     );
   }

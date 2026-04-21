@@ -17,6 +17,8 @@ class NewsArticle {
     this.tagIds = const [],
     required this.webUrl,
     this.ttsUrl,
+    this.videoUrl,
+    this.format = 'standard',
     this.isSticky = false,
   });
 
@@ -34,7 +36,11 @@ class NewsArticle {
   final List<int> tagIds;
   final String webUrl;
   final String? ttsUrl;
+  final String? videoUrl; // YouTube or video embed URL extracted from content
+  final String format; // WP post format: standard, video, audio, etc.
   final bool isSticky;
+
+  bool get hasVideo => videoUrl != null;
 
   /// Parse from WP REST API JSON with `_embed` data.
   factory NewsArticle.fromWpJson(Map<String, dynamic> json) {
@@ -120,6 +126,9 @@ class NewsArticle {
       }
     }
 
+    // Extract video URL from content (YouTube embed or iframe)
+    final videoUrl = _extractVideoUrl(content);
+
     return NewsArticle(
       id: json['id'] as int,
       title: title,
@@ -137,7 +146,61 @@ class NewsArticle {
       tagIds: tagIds,
       webUrl: json['link'] as String? ?? '',
       ttsUrl: ttsUrl,
+      videoUrl: videoUrl,
+      format: json['format'] as String? ?? 'standard',
       isSticky: json['sticky'] as bool? ?? false,
     );
+  }
+
+  /// Extracts YouTube or video URL from HTML content.
+  static String? _extractVideoUrl(String html) {
+    // YouTube iframe: src="https://www.youtube.com/embed/VIDEO_ID"
+    final iframeMatch = RegExp(
+      r"""src=["']?(https?://(?:www\.)?youtube\.com/embed/[^"'?\s]+)""",
+    ).firstMatch(html);
+    if (iframeMatch != null) {
+      return iframeMatch.group(1);
+    }
+
+    // YouTube watch URL in content
+    final watchMatch = RegExp(
+      r"""(https?://(?:www\.)?youtube\.com/watch\?v=[^"'<\s]+)""",
+    ).firstMatch(html);
+    if (watchMatch != null) {
+      return watchMatch.group(1);
+    }
+
+    // youtu.be short URL
+    final shortMatch = RegExp(
+      r"""(https?://youtu\.be/[^"'<\s]+)""",
+    ).firstMatch(html);
+    if (shortMatch != null) {
+      return shortMatch.group(1);
+    }
+
+    return null;
+  }
+
+  /// Converts any YouTube URL to embed format for iframe display.
+  String? get youtubeEmbedUrl {
+    final url = videoUrl;
+    if (url == null) return null;
+
+    // Already embed format
+    if (url.contains('/embed/')) return url;
+
+    // Watch URL → embed
+    final watchMatch = RegExp(r'[?&]v=([^&]+)').firstMatch(url);
+    if (watchMatch != null) {
+      return 'https://www.youtube.com/embed/${watchMatch.group(1)}';
+    }
+
+    // youtu.be → embed
+    final shortMatch = RegExp(r'youtu\.be/([^?]+)').firstMatch(url);
+    if (shortMatch != null) {
+      return 'https://www.youtube.com/embed/${shortMatch.group(1)}';
+    }
+
+    return url;
   }
 }

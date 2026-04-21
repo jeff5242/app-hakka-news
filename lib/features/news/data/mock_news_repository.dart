@@ -89,6 +89,67 @@ class MockNewsRepository implements NewsRepository {
     return _generateArticles(3);
   }
 
+  @override
+  Future<PaginatedResult<NewsArticle>> getVideoArticles({
+    int page = 1,
+    int perPage = 10,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final all = _generateVideoArticles(12);
+    final totalItems = all.length;
+    final totalPages = (totalItems / perPage).ceil();
+    final start = (page - 1) * perPage;
+    final end = start + perPage > totalItems ? totalItems : start + perPage;
+    final items = start < totalItems ? all.sublist(start, end) : <NewsArticle>[];
+
+    return PaginatedResult(
+      items: items,
+      totalItems: totalItems,
+      totalPages: totalPages,
+      currentPage: page,
+    );
+  }
+
+  List<NewsArticle> _generateVideoArticles(int count) {
+    return List.generate(count, (i) {
+      final catIndex = (i % (_categories.length - 1)) + 1;
+      final cat = _categories[catIndex];
+      return NewsArticle(
+        id: 1000 + i,
+        title: _mockVideoTitles[i % _mockVideoTitles.length],
+        content: '<p>${_mockContents[i % _mockContents.length]}</p>'
+            '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>',
+        excerpt: _mockContents[i % _mockContents.length],
+        publishedAt: DateTime.now().subtract(Duration(days: i)),
+        modifiedAt: DateTime.now().subtract(Duration(days: i)),
+        authorId: 1,
+        authorName: '客新聞影音',
+        thumbnailUrl: 'https://picsum.photos/seed/video$i/640/360',
+        categoryIds: [cat.id],
+        categoryNames: [cat.name],
+        tagIds: const [],
+        webUrl: 'https://hakkanews.tw/video/${1000 + i}',
+        videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        format: 'video',
+      );
+    });
+  }
+
+  static const _mockVideoTitles = [
+    '【影音】客家小炒爭霸賽精彩回顧 冠軍廚藝大公開',
+    '【影音】AI客語教學系統示範 — 跟著AI說客話',
+    '【影音】2024桐花祭開幕式 千人齊聚三線藝術季',
+    '【影音】客家花布時裝秀 巴黎時裝週台灣之光',
+    '【影音】龍潭大池改造紀錄片 水岸客庄新風貌',
+    '【影音】客語童謠教唱 — 阿婆教你唱山歌',
+    '【影音】六堆運動會精華 傳統技藝競技大匯演',
+    '【影音】美濃紙傘製作 百年工藝傳承紀實',
+    '【影音】北埔老街巡禮 舊時光裡的客家味',
+    '【影音】義民祭典全紀錄 信仰與文化的交融',
+    '【影音】客家八音演奏 傳統與創新的碰撞',
+    '【影音】內灣線鐵道之旅 穿越客庄的時光列車',
+  ];
+
   static const _mockTitles = [
     '2024客家小炒全國爭霸賽 總冠軍出爐！傳統風味結合創新振盪擺盤...',
     'AI科技融入客語教學！全新「AI觀音」系統上線，精準辨識發音、...',

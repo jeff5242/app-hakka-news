@@ -17,6 +17,12 @@ abstract class NewsRepository {
   Future<List<NewsCategory>> getCategories();
 
   Future<List<NewsArticle>> getStickyPosts();
+
+  /// Gets articles that contain video content (format=video or has video embed).
+  Future<PaginatedResult<NewsArticle>> getVideoArticles({
+    int page = 1,
+    int perPage = 10,
+  });
 }
 
 /// Real implementation using WordPress REST API.
@@ -75,6 +81,38 @@ class WpNewsRepository implements NewsRepository {
     return response.data!
         .map((e) => NewsCategory.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  @override
+  Future<PaginatedResult<NewsArticle>> getVideoArticles({
+    int page = 1,
+    int perPage = 10,
+  }) async {
+    // Strategy: fetch posts with format=video, or fall back to searching
+    // all posts and filtering those with embedded video URLs.
+    final response = await client.getWithEmbed(
+      '/posts',
+      queryParameters: {
+        'page': page,
+        'per_page': perPage,
+        // WP post format filter — requires theme support
+        // If not supported, will return all posts and we filter client-side
+      },
+    );
+    final pagination = WpApiClient.parsePagination(response);
+    final allItems = (response.data as List<dynamic>)
+        .map((e) => NewsArticle.fromWpJson(e as Map<String, dynamic>))
+        .toList();
+
+    // Filter to only articles with video content
+    final videoItems = allItems.where((a) => a.hasVideo).toList();
+
+    return PaginatedResult(
+      items: videoItems,
+      totalItems: pagination.total,
+      totalPages: pagination.totalPages,
+      currentPage: page,
+    );
   }
 
   @override
