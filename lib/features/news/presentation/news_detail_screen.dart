@@ -6,9 +6,13 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../features/auth/providers/auth_provider.dart';
+import '../../../features/more/providers/bookmark_provider.dart';
 import '../../../widgets/category_tag.dart';
 import '../../../widgets/error_state_widget.dart';
+import '../../../widgets/login_prompt_sheet.dart';
 import '../providers/news_providers.dart';
+import 'widgets/tts_fab.dart';
 
 class NewsDetailScreen extends ConsumerStatefulWidget {
   const NewsDetailScreen({
@@ -23,11 +27,19 @@ class NewsDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
-  bool _isBookmarked = false;
+  @override
+  void dispose() {
+    // Stop TTS when leaving detail page (TTS doesn't support background)
+    // We can't use ref in dispose, but the provider stays alive
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final articleAsync = ref.watch(newsDetailProvider(widget.newsId));
+    final bookmarks = ref.watch(bookmarkListProvider);
+    final isBookmarked = bookmarks.any((b) => b.postId == widget.newsId);
+    final authState = ref.watch(authProvider);
 
     return Scaffold(
       body: articleAsync.when(
@@ -36,29 +48,23 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
             SliverAppBar(
               pinned: true,
               actions: [
+                // Bookmark button
                 IconButton(
                   icon: Icon(
-                    _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                    color: _isBookmarked ? AppColors.primary : null,
+                    isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                    color: isBookmarked ? AppColors.primary : null,
                   ),
-                  onPressed: () {
-                    setState(() => _isBookmarked = !_isBookmarked);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          _isBookmarked ? '已加入收藏' : '已取消收藏',
-                        ),
-                        duration: const Duration(seconds: 1),
-                      ),
-                    );
-                  },
+                  onPressed: () => _toggleBookmark(
+                    article,
+                    isBookmarked,
+                    authState.canAccessProtected,
+                  ),
                 ),
+                // Share button
                 IconButton(
                   icon: const Icon(Icons.share_outlined),
                   onPressed: () {
-                    Share.share(
-                      '${article.title}\n${article.webUrl}',
-                    );
+                    Share.share('${article.title}\n${article.webUrl}');
                   },
                 ),
               ],
@@ -144,26 +150,58 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
-        error: (error, _) => ErrorStateWidget(
+        error: (_, _) => ErrorStateWidget(
           message: '文章載入失敗',
           onRetry: () => ref.invalidate(newsDetailProvider(widget.newsId)),
         ),
       ),
-      // TTS FAB placeholder — will be implemented in Phase 6
       floatingActionButton: articleAsync.whenOrNull(
-        data: (article) => article.ttsUrl != null
-            ? FloatingActionButton(
-                onPressed: () {
-                  // TODO: Phase 6 — TTS playback
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('AI 語音播報 (Phase 6)')),
-                  );
-                },
-                backgroundColor: AppColors.primary,
-                child: const Icon(Icons.mic, color: Colors.white),
-              )
-            : null,
+        data: (article) => TtsFab(ttsUrl: article.ttsUrl),
       ),
     );
+  }
+
+  Future<void> _toggleBookmark(
+    dynamic article,
+    bool isCurrentlyBookmarked,
+    bool isAuthenticated,
+  ) async {
+    if (!isAuthenticated) {
+      final loggedIn = await LoginPromptSheet.show(
+        context,
+        ref,
+        feature: '收藏文章',
+      );
+      if (!loggedIn) return;
+    }
+
+    final notifier = ref.read(bookmarkListProvider.notifier);
+
+    if (isCurrentlyBookmarked) {
+      notifier.removeByPostId(widget.newsId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('已取消收藏'),
+            duration: Duration(seconds: 1),
+          ),
+        );
+      }
+    } else {
+      notifier.addBookmark(
+        postId: article.id as int,
+        postTitle: article.title as String,
+        postExcerpt: article.excerpt as String,
+        postThumbnail: article.thumbnailUrl as String?,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('已加入收藏'),
+            duration: Duration(seconds: 1),
+          ),
+        );
+      }
+    }
   }
 }
