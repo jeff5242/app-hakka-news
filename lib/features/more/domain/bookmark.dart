@@ -31,4 +31,14 @@ class Bookmark {
               DateTime.now(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'user_id': userId,
+        'post_id': postId,
+        'post_title': postTitle,
+        'post_excerpt': postExcerpt,
+        'post_thumbnail': postThumbnail,
+        'created_at': createdAt.toIso8601String(),
+      };
 }
