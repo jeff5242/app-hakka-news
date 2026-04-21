@@ -1,33 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../providers/auth_provider.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _init();
-  }
-
-  Future<void> _init() async {
-    // TODO: 讀取 token、判斷登入狀態
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (mounted) {
-      // 暫時直接進入首頁 (訪客模式)
-      context.go('/home/news');
-    }
+    // Initialize auth — GoRouter redirect will handle navigation
+    Future.microtask(() {
+      ref.read(authProvider.notifier).initialize();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    // Watch auth state — when it changes from unknown, router redirect kicks in
+    ref.watch(authProvider.select((s) => s.status));
+
     return const Scaffold(
       backgroundColor: AppColors.primary,
       body: Center(
@@ -57,6 +55,15 @@ class _SplashScreenState extends State<SplashScreen> {
                 fontSize: 14,
                 color: AppColors.onPrimary,
                 letterSpacing: 3,
+              ),
+            ),
+            SizedBox(height: 32),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.onPrimary,
               ),
             ),
           ],

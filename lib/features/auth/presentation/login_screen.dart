@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../providers/auth_provider.dart';
+import '../providers/auth_state.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authProvider);
+
+    // Show error snackbar when auth error occurs
+    ref.listen<AuthState>(authProvider, (prev, next) {
+      if (next.errorMessage != null && prev?.errorMessage != next.errorMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(next.errorMessage!)),
+        );
+        ref.read(authProvider.notifier).clearError();
+      }
+    });
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -53,10 +67,19 @@ class LoginScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    // TODO: LINE Login
-                  },
-                  icon: const Icon(Icons.chat_bubble, size: 20),
+                  onPressed: authState.isLoading
+                      ? null
+                      : () => ref.read(authProvider.notifier).loginWithLine(),
+                  icon: authState.isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.chat_bubble, size: 20),
                   label: const Text('Line 帳號登入'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.lineGreen,
@@ -73,9 +96,9 @@ class LoginScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    // TODO: Google Login
-                  },
+                  onPressed: authState.isLoading
+                      ? null
+                      : () => ref.read(authProvider.notifier).loginWithGoogle(),
                   icon: const Icon(Icons.g_mobiledata, size: 24),
                   label: const Text('Google 帳號登入'),
                 ),
@@ -83,7 +106,9 @@ class LoginScreen extends StatelessWidget {
               const SizedBox(height: 24),
               // Guest mode
               TextButton(
-                onPressed: () => context.go('/home/news'),
+                onPressed: authState.isLoading
+                    ? null
+                    : () => ref.read(authProvider.notifier).enterGuestMode(),
                 child: const Text(
                   '先逛逛，稍後再登入',
                   style: TextStyle(
