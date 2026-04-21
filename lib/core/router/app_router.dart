@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/more/presentation/about_screen.dart';
+import '../../features/more/presentation/bookmark_list_screen.dart';
+import '../../features/more/presentation/general_settings_screen.dart';
+import '../../features/more/presentation/more_screen.dart';
+import '../../features/more/presentation/profile_screen.dart';
+import '../../features/more/presentation/push_settings_screen.dart';
+import '../../features/more/presentation/tts_history_screen.dart';
+import '../../features/news/presentation/news_detail_screen.dart';
+import '../../features/news/presentation/news_list_screen.dart';
+import '../../features/news/presentation/news_search_delegate.dart';
+import '../../features/news/presentation/video_screen.dart';
+import '../../features/radio/presentation/radio_category_screen.dart';
+import '../../features/radio/presentation/radio_player_screen.dart';
+import '../../features/radio/presentation/radio_screen.dart';
+import '../../features/vote/presentation/vote_detail_screen.dart';
+import '../../features/vote/presentation/vote_list_screen.dart';
+import 'main_shell.dart';
+
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final GoRouter appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
+  initialLocation: '/',
+  routes: [
+    // Splash
+    GoRoute(
+      path: '/',
+      builder: (context, state) => const SplashScreen(),
+    ),
+
+    // Login
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+
+    // Main Shell with 5 Tabs
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => MainShell(
+        navigationShell: navigationShell,
+      ),
+      branches: [
+        // Tab 1: 新聞
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home/news',
+              builder: (context, state) => const NewsListScreen(),
+            ),
+          ],
+        ),
+
+        // Tab 2: 影音
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home/video',
+              builder: (context, state) => const VideoScreen(),
+            ),
+          ],
+        ),
+
+        // Tab 3: 廣播
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home/radio',
+              builder: (context, state) => const RadioScreen(),
+            ),
+          ],
+        ),
+
+        // Tab 4: 投票
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home/vote',
+              builder: (context, state) => const VoteListScreen(),
+            ),
+          ],
+        ),
+
+        // Tab 5: More
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home/more',
+              builder: (context, state) => const MoreScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+
+    // Detail pages (outside shell, full screen)
+    GoRoute(
+      path: '/news/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final id = int.parse(state.pathParameters['id']!);
+        return NewsDetailScreen(newsId: id);
+      },
+    ),
+    GoRoute(
+      path: '/news/search',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const NewsSearchScreen(),
+    ),
+    GoRoute(
+      path: '/vote/:id',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final id = int.parse(state.pathParameters['id']!);
+        return VoteDetailScreen(voteId: id);
+      },
+    ),
+    GoRoute(
+      path: '/radio/player/:programId',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final id = int.parse(state.pathParameters['programId']!);
+        return RadioPlayerScreen(programId: id);
+      },
+    ),
+    GoRoute(
+      path: '/radio/category/:catId',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final id = int.parse(state.pathParameters['catId']!);
+        return RadioCategoryScreen(categoryId: id);
+      },
+    ),
+
+    // More sub-pages
+    GoRoute(
+      path: '/more/bookmarks',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const BookmarkListScreen(),
+    ),
+    GoRoute(
+      path: '/more/tts-history',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const TtsHistoryScreen(),
+    ),
+    GoRoute(
+      path: '/more/push-settings',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const PushSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/more/general-settings',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const GeneralSettingsScreen(),
+    ),
+    GoRoute(
+      path: '/more/about',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const AboutScreen(),
+    ),
+    GoRoute(
+      path: '/more/profile',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const ProfileScreen(),
+    ),
+  ],
+);

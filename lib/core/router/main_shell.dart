@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../theme/app_colors.dart';
+
+class MainShell extends StatelessWidget {
+  const MainShell({
+    super.key,
+    required this.navigationShell,
+  });
+
+  final StatefulNavigationShell navigationShell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: navigationShell,
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: navigationShell.currentIndex,
+        onTap: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.grid_view_rounded),
+            activeIcon: Icon(Icons.grid_view_rounded),
+            label: '新聞',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.play_circle_outline),
+            activeIcon: Icon(Icons.play_circle),
+            label: '影音',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.radio_outlined),
+            activeIcon: Icon(Icons.radio),
+            label: '廣播',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.how_to_vote_outlined),
+            activeIcon: Icon(Icons.how_to_vote),
+            label: '投票',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.menu),
+            activeIcon: Icon(Icons.menu),
+            label: 'More',
+          ),
+        ],
+        selectedItemColor: AppColors.primary,
+      ),
+    );
+  }
+}
