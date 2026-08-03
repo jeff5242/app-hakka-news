@@ -10,6 +10,7 @@ import '../../../features/auth/providers/auth_provider.dart';
 import '../../../features/more/providers/bookmark_provider.dart';
 import '../../../widgets/category_tag.dart';
 import '../../../widgets/error_state_widget.dart';
+import '../../../widgets/hakka_network_image.dart';
 import '../../../widgets/login_prompt_sheet.dart';
 import '../providers/news_providers.dart';
 import 'widgets/tts_fab.dart';
@@ -133,6 +134,7 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
                     // Article content (HTML)
                     HtmlWidget(
                       article.content,
+                      factoryBuilder: () => _HakkaWidgetFactory(),
                       textStyle: const TextStyle(
                         fontSize: 16,
                         height: 1.8,
@@ -204,4 +206,11 @@ class _NewsDetailScreenState extends ConsumerState<NewsDetailScreen> {
       }
     }
   }
+}
+
+/// 內文圖片同樣受圖床防盜鏈限制，需帶 Referer。
+class _HakkaWidgetFactory extends WidgetFactory {
+  @override
+  ImageProvider? imageProviderFromNetwork(String url) =>
+      url.isNotEmpty ? NetworkImage(url, headers: hakkaImageHeaders) : null;
 }

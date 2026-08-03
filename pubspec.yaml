@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.4
+  sdk: ^3.10.7
 
 dependencies:
   flutter:
@@ -50,10 +50,19 @@ dependencies:
   url_launcher: ^6.3.1
   share_plus: ^10.1.4
   connectivity_plus: ^6.1.1
+  youtube_player_iframe: ^6.0.2
+  flutter_staggered_grid_view: ^0.7.0
+  visibility_detector: ^0.4.0+2
 
   # Serialization
   freezed_annotation: ^2.4.4
   json_annotation: ^4.9.0
+
+dependency_overrides:
+  # 上游 flutter_line_sdk 2.7.2 的 Package.swift 宣告 iOS 13，但其依賴的
+  # LineSDK 5.13+ 要求 iOS 15，SwiftPM 會拒編。本地副本僅修正平台宣告。
+  flutter_line_sdk:
+    path: third_party/flutter_line_sdk
 
 dev_dependencies:
   flutter_test:

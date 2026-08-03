@@ -20,6 +20,7 @@ import '../../features/news/presentation/video_screen.dart';
 import '../../features/radio/presentation/radio_category_screen.dart';
 import '../../features/radio/presentation/radio_player_screen.dart';
 import '../../features/radio/presentation/radio_screen.dart';
+import '../../features/village/presentation/village_screen.dart';
 import '../../features/vote/presentation/vote_detail_screen.dart';
 import '../../features/vote/presentation/vote_list_screen.dart';
 import 'main_shell.dart';
@@ -101,6 +102,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home/radio',
                 builder: (context, state) => const RadioScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home/village',
+                builder: (context, state) => const VillageScreen(),
               ),
             ],
           ),

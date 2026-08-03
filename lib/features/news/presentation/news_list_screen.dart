@@ -10,6 +10,7 @@ import '../providers/news_providers.dart';
 import 'widgets/category_tab_bar.dart';
 import 'widgets/hero_section.dart';
 import 'widgets/news_card.dart';
+import 'widgets/quick_access_bar.dart';
 
 class NewsListScreen extends ConsumerStatefulWidget {
   const NewsListScreen({super.key});
@@ -97,6 +98,18 @@ class _NewsListScreenState extends ConsumerState<NewsListScreen> {
                 error: (_, _) => const SizedBox.shrink(),
               ),
             ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            
+            SliverToBoxAdapter(
+              child: QuickAccessBar(
+                onLearnHakkaTap: () {
+                  setState(() => _selectedCategoryId = 1782);
+                },
+              ),
+            ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
             // Category tab bar
             SliverToBoxAdapter(

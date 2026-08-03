@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/models/paginated_result.dart';
-import '../data/mock_radio_repository.dart';
+import '../../../core/providers/core_providers.dart';
 import '../data/radio_repository.dart';
 import '../domain/radio_category.dart';
 import '../domain/radio_program.dart';
@@ -15,7 +15,7 @@ import '../services/audio_player_service.dart';
 // ---------------------------------------------------------------------------
 
 final radioRepositoryProvider = Provider<RadioRepository>((ref) {
-  return MockRadioRepository();
+  return HakkaRadioRepository(client: ref.read(radioApiClientProvider));
 });
 
 // ---------------------------------------------------------------------------
@@ -26,6 +26,10 @@ final radioCategoriesProvider = FutureProvider<List<RadioCategory>>((ref) {
   return ref.read(radioRepositoryProvider).getCategories();
 });
 
+final onAirNowProvider = FutureProvider<Map<String, dynamic>?>((ref) {
+  return ref.read(radioRepositoryProvider).getOnAirNow();
+});
+
 // ---------------------------------------------------------------------------
 // Programs by category
 // ---------------------------------------------------------------------------
@@ -33,6 +37,11 @@ final radioCategoriesProvider = FutureProvider<List<RadioCategory>>((ref) {
 final radioProgramsProvider = FutureProvider.family<
     PaginatedResult<RadioProgram>, int>((ref, categoryId) {
   return ref.read(radioRepositoryProvider).getProgramsByCategory(categoryId);
+});
+
+final radioProgramDetailProvider = FutureProvider.family<
+    RadioProgram, int>((ref, programId) {
+  return ref.read(radioRepositoryProvider).getProgramDetail(programId);
 });
 
 // ---------------------------------------------------------------------------

@@ -88,15 +88,11 @@ class WpNewsRepository implements NewsRepository {
     int page = 1,
     int perPage = 10,
   }) async {
-    // Strategy: fetch posts with format=video, or fall back to searching
-    // all posts and filtering those with embedded video URLs.
     final response = await client.getWithEmbed(
-      '/posts',
+      '/video',
       queryParameters: {
         'page': page,
         'per_page': perPage,
-        // WP post format filter — requires theme support
-        // If not supported, will return all posts and we filter client-side
       },
     );
     final pagination = WpApiClient.parsePagination(response);
@@ -104,11 +100,8 @@ class WpNewsRepository implements NewsRepository {
         .map((e) => NewsArticle.fromWpJson(e as Map<String, dynamic>))
         .toList();
 
-    // Filter to only articles with video content
-    final videoItems = allItems.where((a) => a.hasVideo).toList();
-
     return PaginatedResult(
-      items: videoItems,
+      items: allItems,
       totalItems: pagination.total,
       totalPages: pagination.totalPages,
       currentPage: page,

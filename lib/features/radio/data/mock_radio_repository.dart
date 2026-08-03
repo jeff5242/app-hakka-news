@@ -77,4 +77,12 @@ class MockRadioRepository implements RadioRepository {
     if (idx >= 0 && idx < programs.length) return programs[idx];
     return programs.first;
   }
+
+  @override
+  Future<Map<String, dynamic>?> getOnAirNow() async {
+    return {
+      'title': 'Mock ON AIR',
+      'host': 'Mock Host',
+    };
+  }
 }

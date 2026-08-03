@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../widgets/category_tag.dart';
+import '../../../../widgets/hakka_network_image.dart';
 import '../../domain/news_article.dart';
 
 /// Bento Grid hero section showing up to 3 sticky posts.
@@ -104,6 +105,7 @@ class _HeroCard extends StatelessWidget {
               if (article.thumbnailUrl != null)
                 CachedNetworkImage(
                   imageUrl: article.thumbnailUrl!,
+                  httpHeaders: hakkaImageHeaders,
                   fit: BoxFit.cover,
                   placeholder: (_, _) => Container(color: Colors.grey[300]),
                   errorWidget: (_, _, _) =>

@@ -40,7 +40,7 @@ class TtsPlayerState {
 /// Separate audio player for TTS playback.
 ///
 /// - Independent from [AudioPlayerService] (radio)
-/// - Does NOT support background playback (stops when leaving detail page)
+/// - Supports background playback
 /// - Mutual exclusion with radio is handled by [AudioConflictManager]
 class TtsPlayerService {
   TtsPlayerService();

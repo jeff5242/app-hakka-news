@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/paginated_result.dart';
-import '../data/mock_news_repository.dart';
+import '../../../core/providers/core_providers.dart';
 import '../data/news_repository.dart';
 import '../domain/news_article.dart';
 import '../domain/news_category.dart';
@@ -12,16 +12,21 @@ import '../domain/news_category.dart';
 // ---------------------------------------------------------------------------
 
 final newsRepositoryProvider = Provider<NewsRepository>((ref) {
-  // TODO: Switch to WpNewsRepository when WP API is confirmed accessible
-  return MockNewsRepository();
+  return WpNewsRepository(client: ref.read(wpApiClientProvider));
 });
 
 // ---------------------------------------------------------------------------
 // Categories
 // ---------------------------------------------------------------------------
 
-final categoriesProvider = FutureProvider<List<NewsCategory>>((ref) {
-  return ref.read(newsRepositoryProvider).getCategories();
+final categoriesProvider = FutureProvider<List<NewsCategory>>((ref) async {
+  final categories = await ref.read(newsRepositoryProvider).getCategories();
+  return [
+    // 「最新」(全部) 虛擬分類 — id=0 由 CategoryTabBar 視為未篩選
+    if (categories.every((c) => c.id != 0))
+      const NewsCategory(id: 0, name: '最新', slug: 'latest'),
+    ...categories,
+  ];
 });
 
 // ---------------------------------------------------------------------------

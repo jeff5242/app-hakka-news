@@ -38,8 +38,9 @@ class VideoListNotifier extends StateNotifier<VideoListState> {
     state = const VideoListState(isLoading: true);
     try {
       final result = await repository.getVideoArticles(page: 1);
+      final validArticles = result.items.where((a) => a.hasVideo).toList();
       state = VideoListState(
-        articles: result.items,
+        articles: validArticles,
         currentPage: result.currentPage,
         totalPages: result.totalPages,
       );
@@ -62,8 +63,9 @@ class VideoListNotifier extends StateNotifier<VideoListState> {
       final result = await repository.getVideoArticles(
         page: state.currentPage + 1,
       );
+      final validArticles = result.items.where((a) => a.hasVideo).toList();
       state = VideoListState(
-        articles: [...state.articles, ...result.items],
+        articles: [...state.articles, ...validArticles],
         currentPage: result.currentPage,
         totalPages: result.totalPages,
       );

@@ -126,8 +126,15 @@ class NewsArticle {
       }
     }
 
+    // hakkanews.tw does not expose tts_mp3_url via REST meta; the site's TTS
+    // plugin injects the audio URL into the rendered content instead.
+    ttsUrl ??= _extractTtsUrl(content);
+
     // Extract video URL from content (YouTube embed or iframe)
-    final videoUrl = _extractVideoUrl(content);
+    String? videoUrl = _extractVideoUrl(content);
+    if (videoUrl == null && json['type'] == 'video') {
+      videoUrl = json['link'] as String?;
+    }
 
     return NewsArticle(
       id: json['id'] as int,
@@ -150,6 +157,24 @@ class NewsArticle {
       format: json['format'] as String? ?? 'standard',
       isSticky: json['sticky'] as bool? ?? false,
     );
+  }
+
+  /// Extracts the TTS audio URL injected in content HTML.
+  ///
+  /// Matches `<div class="tts-player" data-url="…/newsAudio/xxx.mp3">` first,
+  /// then falls back to a plain `<audio src="…">` tag.
+  static String? _extractTtsUrl(String html) {
+    final playerMatch = RegExp(
+      r"""class=["']tts-player["'][^>]*data-url=["']([^"']+\.mp3[^"']*)["']""",
+    ).firstMatch(html);
+    if (playerMatch != null) {
+      return playerMatch.group(1);
+    }
+
+    final audioMatch = RegExp(
+      r"""<audio[^>]+src=["']([^"']+\.mp3[^"']*)["']""",
+    ).firstMatch(html);
+    return audioMatch?.group(1);
   }
 
   /// Extracts YouTube or video URL from HTML content.
@@ -199,6 +224,12 @@ class NewsArticle {
     final shortMatch = RegExp(r'youtu\.be/([^?]+)').firstMatch(url);
     if (shortMatch != null) {
       return 'https://www.youtube.com/embed/${shortMatch.group(1)}';
+    }
+
+    // Shorts → embed
+    final shortsMatch = RegExp(r'youtube\.com/shorts/([^?&]+)').firstMatch(url);
+    if (shortsMatch != null) {
+      return 'https://www.youtube.com/embed/${shortsMatch.group(1)}';
     }
 
     return url;

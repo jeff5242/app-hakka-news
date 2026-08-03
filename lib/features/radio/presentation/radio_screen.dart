@@ -66,7 +66,7 @@ class RadioScreen extends ConsumerWidget {
                   child: ShimmerPlaceholder(height: 120),
                 ),
               ),
-              error: (_, _) => const ErrorStateWidget(
+              error: (_, stack) => const ErrorStateWidget(
                 message: '分類載入失敗',
               ),
             ),
@@ -79,9 +79,11 @@ class RadioScreen extends ConsumerWidget {
   }
 }
 
-class _LiveCard extends StatelessWidget {
+class _LiveCard extends ConsumerWidget {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final onAirAsync = ref.watch(onAirNowProvider);
+
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Container(
@@ -112,32 +114,49 @@ class _LiveCard extends StatelessWidget {
                       color: AppColors.primary,
                       borderRadius: BorderRadius.circular(AppRadius.medium),
                     ),
-                    child: const Center(
-                      child: Text(
-                        '客',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                    child: onAirAsync.when(
+                      data: (data) {
+                        final images = data?['images'] as List<dynamic>? ?? [];
+                        if (images.isNotEmpty) {
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(AppRadius.medium),
+                            child: CachedNetworkImage(
+                              imageUrl: images.first.toString(),
+                              fit: BoxFit.cover,
+                            ),
+                          );
+                        }
+                        return const Center(
+                          child: Text('客', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
+                        );
+                      },
+                      loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+                      error: (_, stack) => const Center(
+                        child: Text('客', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '講客廣播電台',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                        onAirAsync.when(
+                          data: (data) => Text(
+                            data?['name'] as String? ?? '講客廣播電台',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
+                          loading: () => const Text('載入中...', style: TextStyle(color: Colors.white)),
+                          error: (_, stack) => const Text('講客廣播電台', style: TextStyle(color: Colors.white)),
                         ),
-                        Text(
+                        const Text(
                           '即時廣播',
                           style: TextStyle(
                             color: Colors.white70,

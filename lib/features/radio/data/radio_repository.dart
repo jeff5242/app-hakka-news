@@ -13,22 +13,40 @@ abstract class RadioRepository {
   });
 
   Future<RadioProgram> getProgramDetail(int programId);
+  Future<Map<String, dynamic>?> getOnAirNow();
 }
 
 class HakkaRadioRepository implements RadioRepository {
   HakkaRadioRepository({required this.client});
 
   final RadioApiClient client;
+  List<Map<String, dynamic>>? _cachedIndex;
+
+  Future<List<Map<String, dynamic>>> _fetchIndex() async {
+    if (_cachedIndex != null) return _cachedIndex!;
+    final response = await client.dio.get<List<dynamic>>('/api/program/index');
+    _cachedIndex = response.data!.cast<Map<String, dynamic>>();
+    return _cachedIndex!;
+  }
 
   @override
   Future<List<RadioCategory>> getCategories() async {
-    final response = await client.dio.get<Map<String, dynamic>>(
-      '/api/radio/categories',
-    );
-    final list = response.data!['categories'] as List<dynamic>;
-    return list
-        .map((e) => RadioCategory.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final index = await _fetchIndex();
+    final categoriesMap = <int, RadioCategory>{};
+    for (final prog in index) {
+      final accents = prog['Accent'] as List<dynamic>? ?? [];
+      for (final a in accents) {
+        final mapA = a as Map<String, dynamic>;
+        final id = mapA['id'] as int;
+        final name = mapA['name'] as String;
+        if (!categoriesMap.containsKey(id)) {
+          final images = prog['images'] as List<dynamic>? ?? [];
+          final coverUrl = images.isNotEmpty ? images.first.toString() : '';
+          categoriesMap[id] = RadioCategory(id: id, name: name, coverUrl: coverUrl);
+        }
+      }
+    }
+    return categoriesMap.values.toList();
   }
 
   @override
@@ -37,18 +55,22 @@ class HakkaRadioRepository implements RadioRepository {
     int page = 1,
     int pageSize = 20,
   }) async {
-    final response = await client.dio.get<Map<String, dynamic>>(
-      '/api/radio/categories/$categoryId/programs',
-      queryParameters: {'page': page, 'page_size': pageSize},
-    );
-    final data = response.data!;
-    final items = (data['items'] as List<dynamic>)
-        .map((e) => RadioProgram.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final index = await _fetchIndex();
+    final filtered = index.where((prog) {
+      final accents = prog['Accent'] as List<dynamic>? ?? [];
+      return accents.any((a) => (a as Map<String, dynamic>)['id'] == categoryId);
+    }).toList();
+    
+    final start = (page - 1) * pageSize;
+    final end = (start + pageSize) > filtered.length ? filtered.length : (start + pageSize);
+    final items = start < filtered.length 
+        ? filtered.sublist(start, end).map((e) => RadioProgram.fromJson(e)).toList()
+        : <RadioProgram>[];
+        
     return PaginatedResult(
       items: items,
-      totalItems: data['total'] as int? ?? items.length,
-      totalPages: data['total_pages'] as int? ?? 1,
+      totalItems: filtered.length,
+      totalPages: (filtered.length / pageSize).ceil(),
       currentPage: page,
     );
   }
@@ -56,8 +78,27 @@ class HakkaRadioRepository implements RadioRepository {
   @override
   Future<RadioProgram> getProgramDetail(int programId) async {
     final response = await client.dio.get<Map<String, dynamic>>(
-      '/api/radio/programs/$programId',
+      '/api/program/view',
+      queryParameters: {'id': programId},
     );
-    return RadioProgram.fromJson(response.data!);
+    final viewData = response.data!;
+    
+    final audioResponse = await client.dio.get<List<dynamic>>(
+      '/api/program/audioList',
+      queryParameters: {'program_id': programId},
+    );
+    
+    viewData['audioList'] = audioResponse.data;
+    return RadioProgram.fromJson(viewData);
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getOnAirNow() async {
+    try {
+      final response = await client.dio.get<Map<String, dynamic>>('/api/onair/now');
+      return response.data;
+    } catch (_) {
+      return null;
+    }
   }
 }

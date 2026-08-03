@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../widgets/category_tag.dart';
+import '../../../../widgets/hakka_network_image.dart';
 import '../../domain/news_article.dart';
 
 /// A single news item in the list — category tag, title, time, thumbnail.
@@ -65,6 +66,7 @@ class NewsCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: CachedNetworkImage(
                   imageUrl: article.thumbnailUrl!,
+                  httpHeaders: hakkaImageHeaders,
                   width: 120,
                   height: 80,
                   fit: BoxFit.cover,

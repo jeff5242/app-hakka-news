@@ -36,7 +36,7 @@ class MainShell extends StatelessWidget {
               BottomNavigationBarItem(
                 icon: Icon(Icons.grid_view_rounded),
                 activeIcon: Icon(Icons.grid_view_rounded),
-                label: '新聞',
+                label: '首頁',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.play_circle_outline),
@@ -46,7 +46,12 @@ class MainShell extends StatelessWidget {
               BottomNavigationBarItem(
                 icon: Icon(Icons.radio_outlined),
                 activeIcon: Icon(Icons.radio),
-                label: '廣播',
+                label: '講客',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.landscape_outlined),
+                activeIcon: Icon(Icons.landscape),
+                label: '客庄',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.how_to_vote_outlined),

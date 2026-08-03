@@ -40,11 +40,6 @@ class RadioCategoryScreen extends ConsumerWidget {
               program: program,
               isPlaying: isPlaying,
               onTap: () {
-                ref.read(audioPlayerServiceProvider).playProgram(
-                      program,
-                      playlist: result.items,
-                      startIndex: index,
-                    );
                 context.push('/radio/player/${program.id}');
               },
             );

@@ -52,7 +52,8 @@ class TtsFab extends ConsumerWidget {
 
   Widget _buildIcon(TtsStatus status) {
     return switch (status) {
-      TtsStatus.idle => const Icon(Icons.mic, color: Colors.white),
+      TtsStatus.idle =>
+        const Icon(Icons.play_arrow_rounded, color: Colors.white),
       TtsStatus.loading => const SizedBox(
           width: 24,
           height: 24,
@@ -65,8 +66,9 @@ class TtsFab extends ConsumerWidget {
         const Icon(Icons.pause_rounded, color: Colors.white),
       TtsStatus.paused =>
         const Icon(Icons.play_arrow_rounded, color: Colors.white),
+      // 錯誤時仍顯示播放鍵，點擊可重試
       TtsStatus.error =>
-        const Icon(Icons.mic_off, color: Colors.white),
+        const Icon(Icons.play_arrow_rounded, color: Colors.white),
     };
   }
 }

@@ -112,6 +112,47 @@ void main() {
 
       expect(article.ttsUrl, isNull);
     });
+
+    test('extracts TTS URL from tts-player div in content when meta absent',
+        () {
+      final json = _makeWpJson();
+      json['content'] = {
+        'rendered': '<p>內文</p>'
+            '<div class="tts-player" '
+            'data-url="https://hakkanews.tw/newsAudio/20260717120833-hrd071.mp3" '
+            'style="display: none;"><div class="tts-player-inner"></div></div>',
+      };
+      final article = NewsArticle.fromWpJson(json);
+
+      expect(
+        article.ttsUrl,
+        'https://hakkanews.tw/newsAudio/20260717120833-hrd071.mp3',
+      );
+    });
+
+    test('extracts TTS URL from audio tag in content when meta absent', () {
+      final json = _makeWpJson();
+      json['content'] = {
+        'rendered': '<p>內文</p>'
+            '<audio src="https://hakkanews.tw/newsAudio/x.mp3" '
+            'preload="none"></audio>',
+      };
+      final article = NewsArticle.fromWpJson(json);
+
+      expect(article.ttsUrl, 'https://hakkanews.tw/newsAudio/x.mp3');
+    });
+
+    test('meta tts_mp3_url takes precedence over content tts-player', () {
+      final json = _makeWpJson();
+      json['meta'] = {'tts_mp3_url': 'https://example.com/meta.mp3'};
+      json['content'] = {
+        'rendered': '<div class="tts-player" '
+            'data-url="https://hakkanews.tw/newsAudio/content.mp3"></div>',
+      };
+      final article = NewsArticle.fromWpJson(json);
+
+      expect(article.ttsUrl, 'https://example.com/meta.mp3');
+    });
   });
 }
 
